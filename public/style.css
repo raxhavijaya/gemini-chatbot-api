@@ -1,0 +1,251 @@
+/* ───────────────────────── Reset & Tokens ───────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root{
+  /* Theme */
+  --bg:#0b0f19; --surface:#11162a; --surface-2:#0e1430;
+  --text:#e6e9f5; --muted:#94a3b8; --primary:#6ea8fe; --ring:#3b82f6;
+  /* Layout & FX */
+  --radius:16px; --shadow:0 8px 32px rgba(0,0,0,.45);
+  --gap:12px;
+  /* Motion */
+  --t-fast:150ms; --t-med:200ms;
+}
+
+html, body { height: 100%; }
+body{
+  font-family: system-ui, Segoe UI, Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ───────────────────────── App Layout ───────────────────────── */
+.container{
+  width: 100%;
+  max-width: 720px;
+  height: min(92vh, 860px);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--gap);
+  padding: 16px;
+}
+
+/* ───────────────────────── Header ───────────────────────── */
+.chat-header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.chat-header h1{ font-size: 18px; font-weight: 700; letter-spacing:.2px; }
+.status{ display:flex; align-items:center; gap:8px; color:var(--muted); font-size:14px; }
+.status .dot{
+  width:10px; height:10px; border-radius:999px; background:#22c55e;
+  box-shadow: 0 0 10px #22c55e;
+}
+
+/* ───────────────────────── Chat Box ───────────────────────── */
+.chat-box{
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0));
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--radius);
+  padding: 12px;
+  overflow: auto;
+  scroll-behavior: smooth;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.empty-state{ opacity:.7; text-align:center; padding: 20px 8px; }
+
+/* ───────────────────────── Messages ───────────────────────── */
+.message{
+  max-width: 74%;
+  padding: 10px 14px 12px;
+  border-radius: 14px;
+  line-height: 1.5;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  word-wrap: break-word; overflow-wrap: anywhere; hyphens: auto;
+  position: relative;
+}
+
+/* Bot (kiri) */
+.message.model{
+  align-self: flex-start;
+  background: var(--surface);
+  color: var(--text);
+  border-top-left-radius: 6px;
+}
+.message.model::after{
+  content:"";
+  position:absolute; left:-6px; bottom:10px;
+  width:10px; height:10px; background: var(--surface);
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
+}
+
+/* User (kanan) – gradient halus + teks gelap nyaman */
+.message.user{
+  align-self: flex-end;
+  background: linear-gradient(135deg, #6ea8fe 0%, #5a91e9 60%, #4c83da 100%);
+  color: #061428;
+  border-top-right-radius: 6px;
+}
+.message.user::after{
+  content:"";
+  position:absolute; right:-6px; bottom:10px;
+  width:10px; height:10px;
+  background: linear-gradient(135deg, #6ea8fe 0%, #5a91e9 60%, #4c83da 100%);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
+}
+
+/* Isi & timestamp */
+.message .message-body{
+  white-space: pre-wrap;
+  font-size: 15.5px;
+  letter-spacing: .1px;
+}
+.message .timestamp{
+  display:block; margin-top:6px; font-size:12px; color: var(--muted); opacity:.85;
+}
+.message.user .timestamp{ text-align: right; color: rgba(3,20,40,.65); }
+
+/* Thinking (3 dots) */
+.message.model.thinking .message-body{ color:#b8c7ff; font-style: italic; position:relative; }
+.message.model.thinking .message-body::after{
+  content: " ";
+  animation: dots 1.2s steps(4,end) infinite;
+  margin-left: 2px;
+}
+@keyframes dots{
+  0%{ content:" "; } 25%{ content:" ."; } 50%{ content:" .."; } 75%{ content:" ..."; } 100%{ content:" "; }
+}
+
+/* ───────────────────────── Media Preview (inline image) ───────────────────────── */
+.message .media-grid{
+  display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;
+}
+.message .msg-image{
+  max-width: 220px; max-height: 220px;
+  width: auto; height: auto;
+  border-radius: 12px;
+  border:1px solid rgba(255,255,255,.08);
+  display:block;
+  object-fit: cover;
+  background: #0a0f1f;
+}
+.message.user .msg-image{ border-color: rgba(3,20,40,.18); }
+
+/* ───────────────────────── Attachment Preview Bar ───────────────────────── */
+.attach-bar{
+  display:none; flex-wrap:wrap; gap:8px; padding:6px 10px;
+  border-left:3px solid var(--primary);
+  background: rgba(110,168,254,.07);
+  border-radius: 10px;
+}
+.attach-bar:not(.hidden){ display:flex; }
+
+.attach-chip{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:6px 10px; border-radius:999px;
+  background:#1b2350; color:#fff; font-size:12px;
+}
+.attach-chip a{ color:#cde1ff; text-decoration: underline; }
+.attach-chip button{
+  border:none; background:transparent; color:#fff; cursor:pointer; font-weight:700;
+}
+
+/* ───────────────────────── Composer (Input + Buttons) ───────────────────────── */
+.composer{
+  display:flex; gap:8px; align-items:center;
+  background: var(--surface);
+  border-radius: calc(var(--radius) - 4px);
+  padding: 10px;
+  box-shadow: var(--shadow);
+  position: sticky; bottom: 8px; /* tetap di bawah saat scroll */
+}
+
+#user-input{
+  flex:1; border:none; outline:none;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 12px 14px; font-size: 16px; border-radius: 10px;
+}
+#user-input::placeholder{ color: var(--muted); }
+#user-input:focus-visible{ outline:2px solid var(--ring); outline-offset: 2px; }
+
+/* Send button */
+#send-btn{
+  border:1px solid rgba(255,255,255,.1);
+  background:#1b2350; color:#fff;
+  border-radius:10px; padding:10px 14px;
+  font-weight:600; cursor:pointer;
+  transition: transform var(--t-fast) ease, background var(--t-med) ease, box-shadow var(--t-fast) ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,.35);
+}
+#send-btn:hover{ transform: translateY(-1px); background:#24306a; }
+#send-btn:active{ transform: translateY(0); }
+#send-btn:focus-visible{ outline:2px solid var(--ring); outline-offset:2px; }
+#send-btn:disabled{ opacity:.6; cursor:not-allowed; }
+
+/* File button (paperclip) */
+.file-btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:42px; height:42px; border-radius:10px; cursor:pointer;
+  background:#1b2350; color:#fff; user-select:none;
+  border:1px solid rgba(255,255,255,.1);
+  transition: transform var(--t-fast) ease, background var(--t-med) ease, box-shadow var(--t-fast) ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,.35);
+}
+.file-btn:hover{ transform: translateY(-1px); background:#24306a; }
+
+/* ───────────────────────── FAB Jump to Latest ───────────────────────── */
+.fab-jump{
+  position: fixed; right: 24px; bottom: 24px;
+  border: none; border-radius: 999px; padding: 10px 12px;
+  background: #1b2350; color: #fff; box-shadow: var(--shadow);
+  cursor: pointer; transition: transform var(--t-fast) ease;
+}
+.fab-jump:hover{ transform: translateY(-1px); }
+.hidden{ display: none !important; }
+
+/* ───────────────────────── Markdown styling ───────────────────────── */
+.message .message-body ul { margin-top: 8px; padding-left: 18px; }
+.message .message-body li { margin: 4px 0; }
+.message .message-body strong { font-weight: 700; }
+.message .message-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.08);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+.message .message-body pre { margin-top: 8px; }
+.message .message-body pre code {
+  display: block;
+  background: #0a0f1f;
+  border: 1px solid rgba(255,255,255,.08);
+  padding: 12px;
+  border-radius: 10px;
+  overflow: auto;
+  white-space: pre;
+}
+
+/* ───────────────────────── Utilities ───────────────────────── */
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+  clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
+::selection{ background: rgba(110,168,254,.35); }
+
+/* ───────────────────────── Reduced Motion ───────────────────────── */
+@media (prefers-reduced-motion: reduce){
+  .chat-box{ scroll-behavior: auto; }
+  #send-btn, .file-btn, .fab-jump{ transition: none; }
+}
+
+/* ───────────────────────── Small Screens ───────────────────────── */
+@media (max-width: 420px){
+  .message{ max-width: 82%; }
+  .message .message-body{ font-size: 15px; }
+}
